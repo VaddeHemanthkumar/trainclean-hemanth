@@ -1,0 +1,6 @@
+{
+  "name": "SmartRail Clean",
+  "description": "Independent railway cleanliness reporting, complaint tracking, and cleaning operations management platform built for AWS Amplify.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
