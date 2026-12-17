@@ -206,6 +206,22 @@ export async function createSmartRailServer(options?: { attachVite?: boolean }):
     res.json({ trainStatus: status });
   });
 
+  // Live Train Tracking Endpoint — cached, polling-backed
+  // Uses TrainTrackingService to avoid redundant provider calls.
+  app.get('/api/trains/:trainNumber/live', async (req, res) => {
+    const trainNumber = String(req.params.trainNumber || '').trim();
+    const journeyDate =
+      String(req.query.date || '').trim() || new Date().toISOString().slice(0, 10);
+    if (!/^\d{4,6}$/.test(trainNumber)) {
+      res.status(400).json({ error: 'Enter a valid train number.' });
+      return;
+    }
+    const status = await trackingService.getOrFetchTrainStatus(trainNumber, journeyDate);
+    // Start background polling so subsequent requests are served from cache
+    trackingService.startPolling(trainNumber, journeyDate);
+    res.json({ trainStatus: status });
+  });
+
   app.get('/api/trains', (_req, res) => {
     res.json({
       trains: store.listTrains(),

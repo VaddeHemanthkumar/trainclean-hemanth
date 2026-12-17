@@ -363,6 +363,8 @@ function addMinutesToClock(hhmm: string, deltaMinutes: number): string {
   return `${newH}:${newM}`;
 }
 
+import { railCoreAdapter } from './railCoreAdapter.ts';
+
 const ntesAdapter = new OfficialNtesAdapter();
 const thirdPartyAdapter = new ApprovedThirdPartyAdapter();
 const demoAdapter = new DemonstrationTrainProvider();
@@ -392,12 +394,25 @@ export async function getTrainRunningStatus(
   }
 
   if (config.activeTrainProvider === 'THIRD_PARTY') {
+    // Prefer RailCore when its key is configured
+    if (railCoreAdapter.isConfigured()) {
+      return railCoreAdapter.fetchRunningStatus(trainNumber, journeyDate);
+    }
     if (thirdPartyAdapter.isConfigured()) {
       return thirdPartyAdapter.fetchRunningStatus(trainNumber, journeyDate);
     }
     if (!config.demonstrationMode) {
-      return thirdPartyAdapter.fetchRunningStatus(trainNumber, journeyDate);
+      return buildUnavailableStatus(
+        trainNumber,
+        journeyDate,
+        'Third-Party Provider (Not Configured — set RAILCORE_API_KEY)'
+      );
     }
+  }
+
+  // Auto-detect: if RailCore key is present, use it regardless of provider setting
+  if (railCoreAdapter.isConfigured()) {
+    return railCoreAdapter.fetchRunningStatus(trainNumber, journeyDate);
   }
 
   if (!config.demonstrationMode) {

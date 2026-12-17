@@ -9,7 +9,8 @@ export interface RealtimeMessage {
     | 'complaint:updated'
     | 'offer:created'
     | 'offer:updated'
-    | 'notification:created';
+    | 'notification:created'
+    | 'train:updated';
   complaintId?: string;
   staffId?: string;
   userId?: string;

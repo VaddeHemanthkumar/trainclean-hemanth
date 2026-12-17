@@ -94,6 +94,10 @@ export interface RouteStop {
   scheduledDeparture: string;
   haltMinutes: number;
   distanceKm: number;
+  // Coordinates from RailCore API or station lookup table
+  latitude?: number;
+  longitude?: number;
+  isStopping?: boolean;
 }
 
 export interface TrainRoute {
@@ -131,6 +135,17 @@ export interface TrainRunningStatus {
   accuracyNote: string;
   dataFreshness: DataFreshness;
   locationType: TrainLocationType;
+  // Live position fields (from RailCore or consent GPS)
+  latitude?: number;
+  longitude?: number;
+  speedKmph?: number;
+  progressPercent?: number;
+  distanceCoveredKm?: number;
+  totalDistanceKm?: number;
+  etaDestination?: string;
+  isCancelled?: boolean;
+  isDiverted?: boolean;
+  isDemoData?: boolean;
 }
 
 export interface Assignment {
